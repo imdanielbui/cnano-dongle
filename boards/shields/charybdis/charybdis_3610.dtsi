@@ -1,16 +1,38 @@
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
 &spi0 {
-    trackball_left: trackball@0 {
-        compatible = "pixart,pmw3610-alt";
-        reg = <0>;
-        spi-max-frequency = <2000000>;
-        irq-gpios = <&gpio1 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-        cpi = <2800>;
-        evt-type = <INPUT_EV_REL>;
-        x-input-code = <INPUT_REL_X>;
-        y-input-code = <INPUT_REL_Y>;
-        force-awake;
-        force-awake-4ms-mode;
+    /delete-property/ pinctrl-0;
+    /delete-property/ pinctrl-1;
+    /delete-property/ pinctrl-names;
+    /delete-property/ cs-gpios;
+    status = "disabled";
+};
+
+/ {
+    trackball_left_gpio_spi: trackball-left-gpio-spi {
+        compatible = "zephyr,spi-bitbang";
+        #address-cells = <1>;
+        #size-cells = <0>;
+        clk-gpios = <&gpio0 22 GPIO_ACTIVE_HIGH>;
+        mosi-gpios = <&gpio0 24 GPIO_ACTIVE_HIGH>;
+    };
+
+    trackball-left-spi {
+        compatible = "charybdis,pmw3610-spi";
+        #address-cells = <1>;
+        #size-cells = <0>;
+        gpio-spi = <&trackball_left_gpio_spi>;
+        cs-gpios = <&gpio0 20 GPIO_ACTIVE_LOW>;
+
+        trackball_left: trackball@0 {
+            compatible = "pixart,pmw3610-alt";
+            reg = <0>;
+            spi-max-frequency = <250000>;
+            irq-gpios = <&gpio1 13 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+            cpi = <2800>;
+            evt-type = <INPUT_EV_REL>;
+            x-input-code = <INPUT_REL_X>;
+            y-input-code = <INPUT_REL_Y>;
+        };
     };
 };

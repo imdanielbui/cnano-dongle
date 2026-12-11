@@ -1,0 +1,50 @@
+#include <physical_layouts.dtsi>
+
+/ {
+    charybdis_layout: charybdis_layout {
+        compatible = "zmk,physical-layout";
+        display-name = "Charybdis Nano 34";
+        transform = <&five_column_transform>;
+
+        // Key positions follow the matrix transform and the geometry in config/info.json.
+        keys //                    w   h    x    y    rot   rx   ry
+            = <&key_physical_attrs 100 100    0   38       0    0    0>
+            , <&key_physical_attrs 100 100  100   13       0    0    0>
+            , <&key_physical_attrs 100 100  200    1       0    0    0>
+            , <&key_physical_attrs 100 100  300   13       0    0    0>
+            , <&key_physical_attrs 100 100  400   26       0    0    0>
+            , <&key_physical_attrs 100 100  800   26       0    0    0>
+            , <&key_physical_attrs 100 100  900   13       0    0    0>
+            , <&key_physical_attrs 100 100 1000    1       0    0    0>
+            , <&key_physical_attrs 100 100 1100   13       0    0    0>
+            , <&key_physical_attrs 100 100 1200   38       0    0    0>
+
+            , <&key_physical_attrs 100 100    0  138       0    0    0>
+            , <&key_physical_attrs 100 100  100  113       0    0    0>
+            , <&key_physical_attrs 100 100  200  101       0    0    0>
+            , <&key_physical_attrs 100 100  300  113       0    0    0>
+            , <&key_physical_attrs 100 100  400  126       0    0    0>
+            , <&key_physical_attrs 100 100  800  126       0    0    0>
+            , <&key_physical_attrs 100 100  900  113       0    0    0>
+            , <&key_physical_attrs 100 100 1000  101       0    0    0>
+            , <&key_physical_attrs 100 100 1100  113       0    0    0>
+            , <&key_physical_attrs 100 100 1200  138       0    0    0>
+
+            , <&key_physical_attrs 100 100    0  238       0    0    0>
+            , <&key_physical_attrs 100 100  100  213       0    0    0>
+            , <&key_physical_attrs 100 100  200  201       0    0    0>
+            , <&key_physical_attrs 100 100  300  213       0    0    0>
+            , <&key_physical_attrs 100 100  400  226       0    0    0>
+            , <&key_physical_attrs 100 100  800  226       0    0    0>
+            , <&key_physical_attrs 100 100  900  213       0    0    0>
+            , <&key_physical_attrs 100 100 1000  201       0    0    0>
+            , <&key_physical_attrs 100 100 1100  213       0    0    0>
+            , <&key_physical_attrs 100 100 1200  238       0    0    0>
+
+            , <&key_physical_attrs 100 100  248  315    1500  298  765> /* Space */
+            , <&key_physical_attrs 100 100  248  312    3000  298  765> /* Tab */
+            , <&key_physical_attrs 100 100  952  312 (-3000) 1002  765> /* Enter */
+            , <&key_physical_attrs 100 100  952  315 (-1500) 1002  765> /* Backspace */
+            ;
+    };
+};

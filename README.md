@@ -4,9 +4,13 @@ Cấu hình ZMK cho hai nửa BLE, mỗi nửa có 17 phím và một trackball.
 
 Hai target dùng `nice_nano//zmk`, mặc định revision 2.0.0 theo ZMK. Kiểm tra clone có pinout tương ứng và bootloader nhận UF2 được tạo cho nice!nano v2. Việc build chỉ xác nhận target phần mềm. Dùng nhãn và đo trên bo thật để xác nhận từng chân trước khi hàn.
 
+## Tải firmware
+
+Gói `charybdis-firmware-*.zip` trong [GitHub Releases](https://github.com/imdanielbui/cnano-dongle/releases) chứa UF2 cho bo trái, bo phải và file `settings_reset.uf2`. Gói có hướng dẫn chọn đúng file và mã kiểm tra SHA-256. File reset xóa các ghép đôi Bluetooth và cài đặt ZMK Studio đã lưu, nên chỉ dùng khi cần ghép lại hoặc khôi phục cài đặt.
+
 ## Ma trận phím
 
-Dùng một ma trận 3×6 cho mỗi nửa. Chân MCU bên dưới dùng chung cho cả hai sơ đồ đấu dây, mỗi chân đi đến hàng hoặc cột của chính nửa đó.
+Dùng một ma trận 3×6 cho mỗi nửa. Bảng dưới ghi sơ đồ chân chuẩn của bo phải và các hàng của bo trái. Cột bo trái theo thứ tự chân riêng bên dưới.
 
 | Dây ma trận | Nhãn bo | GPIO nRF52840 |
 | --- | --- | --- |
@@ -19,6 +23,8 @@ Dùng một ma trận 3×6 cho mỗi nửa. Chân MCU bên dưới dùng chung c
 | C3 | 029 | P0.29 |
 | C4 | 002 | P0.02 |
 | C5 | 115 | P1.15 |
+
+Bo trái hiện đấu chéo C0↔C4 và C1↔C3. `charybdis_left.overlay` bù thứ tự này khi quét phím. Theo thứ tự cột logic C0–C5, nhãn chân trên bo trái là `002`, `029`, `031`, `104`, `011`, `115`.
 
 Nối mỗi phím theo thứ tự **Cx → switch → anode diode → cathode có vạch → Ry**. Firmware quét `col2row`, với pull-down ở hàng. Nhìn từ phía keycap, mỗi dòng dưới đây được đọc từ trái sang phải. Hai layer Mac và Windows cùng dùng QWERTY. Các dấu minh họa theo bộ gõ US.
 
@@ -47,9 +53,9 @@ Vị trí B ở layer số giữ hành vi dấu nháy của Mac và Windows trư
 | 111 | P1.11 | Dự phòng, để trống | Dự phòng, để trống |
 | GND | GND | GND cùng nửa | GND cùng nửa |
 
-Để 009 và 010 trống. Hai driver dùng SPI mode 3 và overlay giới hạn SPI0 ở 2 MHz. PMW3610 dùng SDIO hai chiều, nên pinctrl gán cả MOSI và MISO vào P0.24 và chỉ có một dây SDIO. Bên phải dùng MOSI và MISO riêng. Cả hai bản build dùng ngắt MOT tác động mức thấp. I²C, UART phần cứng và SPI1 trên bo được tắt vì có chân trùng với cấu hình này.
+Để 009 và 010 trống. Cả hai cảm biến dùng SPI mode 3 và ngắt MOT tác động mức thấp. Bo phải dùng SPI0 ở 2 MHz với MOSI và MISO riêng. Bo trái dùng SPI bằng GPIO ở 250 kHz với một dây SDIO hai chiều trên P0.24. I²C, UART phần cứng và SPI1 trên bo được tắt vì có chân trùng với cấu hình này.
 
-Driver PMW3610 đọc qua `spi_transceive_dt()` với ánh xạ chung chân theo hướng dẫn của badjeff. Driver không tự điều khiển GPIO để đổi hướng SDIO. Khi thử, kiểm tra Product ID và mức SDIO trong pha đọc. Nếu dùng mạch chuyển mức, xác nhận phía MCU nhả đường truyền đúng lúc để hai đầu tránh cùng lái SDIO.
+Driver PMW3610 vẫn gọi `spi_transceive_dt()`. Mạch giao tiếp SPI của bo trái giữ NCS ở mức thấp qua cả hai pha, gửi địa chỉ rồi chuyển SDIO sang đầu vào để cảm biến trả dữ liệu. Nếu cần chẩn đoán, kiểm tra Product ID `0x3E` và giá trị đảo `0xC1`.
 
 Firmware để NRES/NRESET rời khỏi MCU. Xác minh mạch reset của đúng module giữ mức idle hợp lệ. Nếu chưa có mức idle, đối chiếu sơ đồ và datasheet để chọn mạch giữ mức trước khi chạy thử. Đọc mã trên chip sau khi đối chiếu revision PCB, hoặc đo Product ID ở thanh ghi `0x00` bằng thiết bị đọc SPI hay firmware chẩn đoán có log. PMW3360DM-T2QU dự kiến trả `0x42`. PMW3610DM-SUDU dự kiến trả `0x3E`. Với module phải, nếu mã chip hoặc ID khác, dừng và chọn driver theo chip thực tế. Chữ PAW3360/3389 trên PCB chỉ xác định loại PCB.
 
@@ -76,11 +82,52 @@ Hai nửa tách điện. Mỗi module chung GND với MCU cùng nửa. LiPo 1S 3
 4. Lăn mỗi bi riêng, rồi cả hai cùng lúc. Kiểm tra X/Y, chiều cuộn khi dùng layer scroll và việc BLE tự kết nối lại sau khi tắt/bật nguồn. Hai bộ chỉnh trục nằm trong `split_input_common.dtsi`. `trackball_listener` là PMW3360 bên phải, `trackball_listener2` là PMW3610 bên trái. Chỉnh riêng `input-processors` theo hướng lắp thực tế.
 5. ZMK sleep được tắt trong hai bản build. Nếu bật sleep hoặc thêm cơ chế ngắt VCC, kiểm tra thức dậy, cấp lại rail và khởi tạo lại cảm biến, gồm SROM của PMW3360.
 
+## Tiết kiệm pin và ZMK Studio
+
+PMW3610 bên trái tự chuyển sang các chế độ nghỉ của cảm biến khi bi đứng yên. Firmware giữ khoảng báo cáo tối thiểu 8 ms, thời gian RUN downshift 3264 ms và chu kỳ lấy mẫu REST3 300 ms. Khi dùng pin, thử lăn bi sau một khoảng nghỉ để kiểm tra độ nhạy của nhịp cuộn hoặc rê đầu tiên.
+
+Cắm cáp USB dữ liệu vào nửa phải, mở [ZMK Studio](https://zmk.studio/download) và chọn thiết bị USB của Charybdis. Giữ phím `/` ở góc dưới bên phải khoảng nửa giây rồi bấm `P` để mở khóa. Chọn layer và phím cần chỉnh, sau đó lưu trong Studio.
+
+ZMK Studio lưu thay đổi phím trên bàn phím. Nếu sau này muốn dùng những thay đổi mới trong file `.keymap`, hãy dùng **Restore Stock Settings** trong Studio để trở về keymap từ firmware vừa nạp. Thao tác đó xóa các chỉnh sửa phím đã lưu trong Studio. [Tài liệu ZMK Studio](https://zmk.dev/docs/features/studio#keymap-changes)
+
+## Bản thử điều hướng Rhino và Blender trên Mac
+
+Bo phải gửi chuyển động PMW3360 dưới dạng chuột như thường. Bi trái gửi sự kiện qua split BLE tới bo phải, rồi đi riêng sang Mac qua cổng USB **Charybdis CAD**. Cổng USB của ZMK Studio vẫn có riêng. Khi không có trình nhận CAD đang hoạt động, bi trái cuộn ngang/dọc như bánh xe chuột.
+
+1. Nạp `charybdis-right-bt-repair.uf2` trong gói firmware cho **bo phải**, sau đó cắm USB dữ liệu vào bo này. Cấp nguồn cho bo trái để hai nửa kết nối BLE.
+2. Trong **Blender 4.2 trở lên**, vào **Preferences → Add-ons → Install from Disk**, chọn `charybdis_cad.zip` từ GitHub Releases và bật add-on. Đưa trỏ vào một viewport 3D thông thường, bấm `F3` và chọn **Charybdis: Start CAD Navigation**. Lệnh **Charybdis: Stop CAD Navigation** trả bi trái về cuộn.
+3. Trong **Rhino 8**, mở `integrations/charybdis_rhino.py` bằng `_ScriptEditor` và chạy bằng Python 3. Chạy lại cùng file để tắt. Giữ thư mục `charybdis_cad` nằm cạnh script để Rhino tìm được phần nhận dữ liệu.
+
+| Thao tác trên keymap Mac mặc định | Bi trái |
+| --- | --- |
+| Lăn trong viewport của ứng dụng đã bật điều hướng | Orbit hai trục quanh điểm dưới con trỏ khi bắt đầu lăn, hoặc quanh tâm nhìn nếu không bắt được bề mặt |
+| Giữ `Tab` rồi lăn | Pan ngang/dọc |
+| Giữ `Enter` rồi lăn dọc | Zoom liên tục |
+| Giữ `Backspace` rồi lăn ngang | Roll, nghiêng góc nhìn |
+| Giữ `S+X` hoặc `L+.` rồi lăn | Cuộn ngang/dọc thông thường. Hất bi và tiếp tục giữ combo để cuộn có đà. Nhả combo để kết thúc |
+
+Để nhận tín hiệu, ứng dụng phải ở tiền cảnh. Blender dùng viewport 3D thông thường, ngoài Camera View và Quad View. Nếu chưa tìm thấy cổng CAD, kiểm tra cáp, firmware bo phải và đóng ZMK Studio trong lần dò cổng đầu. Có thể chỉ định đúng cổng bằng biến môi trường `CHARYBDIS_CAD_PORT` khi khởi động ứng dụng. Các phím giữ ở bảng dùng layer Fn, Media và Nav hiện có. Nếu đã đổi phím trong Studio, dùng phím đang bật layer tương ứng.
+
+## Dùng riêng nửa phải
+
+Nửa phải vẫn quét các phím và điều khiển con trỏ khi nửa trái tắt. Giữ phím `/` ở góc dưới bên phải khoảng nửa giây để vào layer Mouse, rồi bấm phím hàng trên theo bảng.
+
+| Phím trong lúc giữ `/` | Thao tác |
+| --- | --- |
+| `Y` | Ưu tiên gửi phím và chuột qua USB |
+| `U` | Ưu tiên gửi qua Bluetooth |
+| `I` | Chọn hồ sơ Bluetooth đầu tiên (số 0) |
+| `O` | Chọn hồ sơ Bluetooth thứ hai (số 1) |
+| `P` | Mở khóa ZMK Studio khi Studio đã kết nối qua USB |
+| `H` | Xóa ghép đôi của hồ sơ Bluetooth đang chọn để ghép lại thiết bị đó |
+
+Chọn hồ sơ Bluetooth chỉ đổi hồ sơ đang dùng và giữ các ghép đôi đã lưu. Nếu keymap đã được lưu trong Studio, các vị trí có thể hiển thị khác cấu hình mặc định.
+
 ## Build
 
 GitHub Actions dùng `build.yaml` với hai target Charybdis. `config/west.yml` ghim ZMK và hai driver theo commit. ZMK nhập Zephyr `v4.1.0+zmk-fixes`. Khi đã cài west, các công cụ Zephyr và Zephyr SDK, chạy các lệnh dưới đây từ thư mục repo. Workspace build dùng thư mục tạm và đọc cấu hình hiện tại, kể cả thay đổi chưa commit.
 
-```sh
+```bash
 repo="$(pwd -P)"
 zmk_workspace="$(mktemp -d)"
 mkdir "$zmk_workspace/config"
@@ -88,16 +135,21 @@ cp "$repo/config/west.yml" "$zmk_workspace/config/west.yml"
 west init -l "$zmk_workspace/config"
 cd "$zmk_workspace"
 west update
+west zephyr-export
 
 for side in left right; do
-  west build -b nice_nano//zmk -s zmk/app -d "$zmk_workspace/build-$side" -- \
+  studio_args=()
+  if [ "$side" = right ]; then
+    studio_args=(-S studio-rpc-usb-uart)
+  fi
+  west build -b nice_nano//zmk -s zmk/app -d "$zmk_workspace/build-$side" "${studio_args[@]}" -- \
     -DSHIELD="charybdis_$side" \
     -DZMK_CONFIG="$repo/config" \
     -DZMK_EXTRA_MODULES="$repo"
 done
 ```
 
-Mỗi build tạo `build-left/zephyr/zmk.uf2` hoặc `build-right/zephyr/zmk.uf2` trong `$zmk_workspace`. Xem `zephyr/zephyr.dts` và `zephyr/.config` trong mỗi thư mục để kiểm tra GPIO, SPI0, offset ma trận, vai trò BLE, driver được bật và đường input split. Cả hai DTS có input split `reg = <1>`; bên trái tham chiếu PMW3610, bên phải tham chiếu node split qua listener. Listener PMW3360 bên phải tham chiếu trực tiếp cảm biến cục bộ.
+Mỗi build tạo `build-left/zephyr/zmk.uf2` hoặc `build-right/zephyr/zmk.uf2` trong `$zmk_workspace`. Xem `zephyr/zephyr.dts` và `zephyr/.config` trong mỗi thư mục để kiểm tra GPIO, cấu hình SPI, offset ma trận, vai trò BLE, driver được bật và đường input split. Cả hai DTS có input split `reg = <1>`; bên trái tham chiếu PMW3610, bên phải tham chiếu node split qua listener. Listener PMW3360 bên phải tham chiếu trực tiếp cảm biến cục bộ.
 
 ## Nguồn đối chiếu
 

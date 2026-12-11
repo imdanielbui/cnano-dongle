@@ -19,8 +19,38 @@
 &trackball_listener {
     status = "okay";
     device = <&trackball_right>;
+    /delete-node/ scroll;
 };
 
 &trackball_listener2 {
     status = "okay";
+    /delete-node/ scroll;
+    input-processors = <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT | INPUT_TRANSFORM_XY_SWAP)>,
+                       <&charybdis_navigation>,
+                       <&zip_xy_scaler 1 10>,
+                       <&zip_xy_to_scroll_mapper>,
+                       <&zip_scroll_scaler 1 2>;
+};
+
+/ {
+    charybdis_navigation: charybdis_navigation {
+        compatible = "charybdis,navigation";
+        #input-processor-cells = <0>;
+        pan-layer = <FUNCTION>;
+        zoom-layer = <MEDIA>;
+        roll-layer = <NAV>;
+        scroll-layer = <SCRL>;
+    };
+
+    charybdis_inertial_listener {
+        compatible = "zmk,input-listener";
+        device = <&charybdis_navigation>;
+    };
+};
+
+&zephyr_udc0 {
+    charybdis_nav_uart: charybdis_nav_uart {
+        compatible = "zephyr,cdc-acm-uart";
+        label = "Charybdis CAD";
+    };
 };

@@ -1,7 +1,15 @@
-#define TRACKBALL_MISO NRF_PSEL(SPIM_MISO, 0, 24)
 #include "charybdis_half.dtsi"
-#include "charybdis_spi_pinctrl.dtsi"
 #include "charybdis_3610.dtsi"
+
+&kscan0 {
+    // The left wiring swaps C0/C4 and C1/C3. List pins in logical column order.
+    col-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>,
+                <&gpio0 29 GPIO_ACTIVE_HIGH>,
+                <&gpio0 31 GPIO_ACTIVE_HIGH>,
+                <&gpio1 4 GPIO_ACTIVE_HIGH>,
+                <&gpio0 11 GPIO_ACTIVE_HIGH>,
+                <&gpio1 15 GPIO_ACTIVE_HIGH>;
+};
 
 &trackball_split2 {
     device = <&trackball_left>;

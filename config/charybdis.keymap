@@ -3,18 +3,18 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
 #include "combos.dtsi"
 #include "behaviours.dtsi"
 #include "common.dtsi"
 
+// Charybdis has trackballs and no rotary encoder.
+&repeat_encoder { status = "disabled"; };
+
 &{/combos} {
     /delete-node/ combo_v;
     /delete-node/ combo_j;
-};
-
-/ {
-    chosen { zmk,matrix_transform = &five_column_transform; };
 };
 
 / {
@@ -128,7 +128,7 @@
         fn {
             bindings = <
         // ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-             &bt BT_CLR    &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &none             &none         &kp F7        &kp F8        &kp F9        &kp F12
+             &bt BT_CLR    &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &studio_unlock    &none         &kp F7        &kp F8        &kp F9        &kp F12
         // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
              &kp LCTRL     &kp LALT      &kp LGUI      &kp LSHIFT    &kp DEL           &none         &kp F4        &kp F5        &kp F6        &kp F11
         // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
@@ -168,9 +168,9 @@
         mouse {
             bindings = <
         // ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-             &none         &none         &none         &none         &none             &none         &none         &none         &none         &none
+             &none         &none         &none         &none         &none             &out OUT_USB  &out OUT_BLE  &bt BT_SEL 0  &bt BT_SEL 1  &studio_unlock
         // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-             &kp LCTRL     &kp LALT      &kp LGUI      &kp LSHIFT    &none             &none         &kp RSHFT     &kp RGUI      &kp LALT      &kp RCTRL
+             &kp LCTRL     &kp LALT      &kp LGUI      &kp LSHIFT    &none             &bt BT_CLR    &kp RSHFT     &kp RGUI      &kp LALT      &kp RCTRL
         // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
              &none         &mo 8         &none         &none         &none             &none         &none         &none         &mo 8         &none
         // ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯

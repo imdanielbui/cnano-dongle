@@ -1,0 +1,11 @@
+description: Three-wire SPI adapter for the Charybdis PMW3610
+compatible: "charybdis,pmw3610-spi"
+include: spi-controller.yaml
+
+properties:
+  gpio-spi:
+    type: phandle
+    required: true
+    description: GPIO SPI controller with the shared SDIO line as its MOSI pin
+  cs-gpios:
+    required: true

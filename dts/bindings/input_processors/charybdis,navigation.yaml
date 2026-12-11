@@ -1,0 +1,20 @@
+description: Forward the left trackball to the CAD USB port when a client is active
+compatible: "charybdis,navigation"
+include: ip_common.yaml
+properties:
+  "#input-processor-cells":
+    type: int
+    required: true
+    const: 0
+  pan-layer:
+    type: int
+    required: true
+  zoom-layer:
+    type: int
+    required: true
+  roll-layer:
+    type: int
+    required: true
+  scroll-layer:
+    type: int
+    required: true
